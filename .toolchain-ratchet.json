@@ -1,0 +1,5 @@
+{
+  "banned": [],
+  "note": "tsc kept for build (tsgo needs explicit rootDir for emit); only typecheck moved to tsgo",
+  "rt": "RT-3603"
+}
