@@ -18,7 +18,6 @@
          Direct reference overrides Microsoft.Data.Sqlite's transitive 2.1.11,
          winning NuGet resolution without requiring a bump to the pinned package. -->
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.12" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
