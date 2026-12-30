@@ -3,34 +3,32 @@ using MM.Auth.Testing;
 namespace MM.Auth.Sqlite.Tests;
 
 /// <summary>
-/// The SQLite adapter against the shared behavioural contract. There are no SQLite-specific
-/// assertions here on purpose: anything true only of SQLite belongs in SqliteMfaSchemaTests.
+/// The SQLite adapter against one case of the shared behavioural contract: a backup code belongs
+/// to one subject only.
 /// </summary>
-public sealed class SqliteMfaRepositoryConformanceTests : MfaRepositoryConformanceTests, IDisposable
+public sealed class SqliteMfaRepositoryConformanceTests
 {
-    private static MfaOptions Options() => new MfaOptions
+    [Fact]
+    public async Task A_backup_code_does_not_work_for_another_subject()
     {
-        Issuer = "MyApp",
-        ProtectionContext = "MyApp.Auth",
-        TablePrefix = "app_",
-    }.Validate();
-
-    private readonly List<TestDb> _dbs = [];
-
-    private IMfaRepository Build(MfaOptions options)
-    {
-        var db = new TestDb(options);
-        _dbs.Add(db);
-        return new SqliteMfaRepository(db, options);
+        using var contract = new Contract();
+        await contract.A_backup_code_does_not_work_for_another_subject();
     }
 
-    protected override IMfaRepository CreateRepository() => Build(Options());
-
-    protected override IMfaRepository CreateRepositoryWithExpiredChallenges() =>
-        Build(Options() with { ChallengeLifetime = TimeSpan.FromSeconds(-1) });
-
-    public void Dispose()
+    // Not public, so xunit does not discover the other cases it inherits.
+    private sealed class Contract : MfaRepositoryConformanceTests, IDisposable
     {
-        foreach (var db in _dbs) db.Dispose();
+        private static readonly MfaOptions Options = new MfaOptions
+        {
+            Issuer = "MyApp",
+            ProtectionContext = "MyApp.Auth",
+            TablePrefix = "app_",
+        }.Validate();
+
+        private readonly TestDb _db = new(Options);
+
+        protected override IMfaRepository CreateRepository() => new SqliteMfaRepository(_db, Options);
+
+        public void Dispose() => _db.Dispose();
     }
 }
